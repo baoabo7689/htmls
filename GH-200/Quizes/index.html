@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GH-200 GitHub Actions – Practice Tests (quiz)</title><style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2330;--muted:#5b6275;--ok:#1a7f4b;--okbg:#e7f6ee;--bad:#b42318;--badbg:#fdecea;--line:#e2e5ee;--accent:#5624d0;--sel:#efe9ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:10px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}header a{color:#fff}
+.score{font-weight:600;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:6px}
+header button{background:#fff;color:var(--accent);border:0;border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 18px;scroll-margin-top:70px}
+.qh{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.num{font-weight:700;font-size:16px}.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#eef0f6;color:var(--muted)}
+.tag.multi{background:#fff3d6;color:#8a5a00}
+.result{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:auto}
+.result.ok{background:var(--okbg);color:var(--ok)}.result.bad{background:var(--badbg);color:var(--bad)}
+.prompt{font-weight:500}
+ol.ans{list-style:none;padding:0;margin:12px 0 0}
+ol.ans li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;cursor:pointer;transition:background .1s}
+ol.ans li:hover{background:#fafaff}
+ol.ans li.sel{border-color:var(--accent);background:var(--sel)}
+.q.done ol.ans li{cursor:default}
+.q.done li.correct{border-color:var(--ok);background:var(--okbg)}
+.q.done li.wrong{border-color:var(--bad);background:var(--badbg)}
+.q.done li.correct .letter::after{content:" \2713";color:var(--ok)}
+.q.done li.wrong .letter::after{content:" \2717";color:var(--bad)}
+.opt{display:flex;gap:10px}.letter{font-weight:700;min-width:1.6em}
+.ex{color:var(--muted);font-size:14px;margin-top:6px;padding-left:2.2em}
+.ex::before{content:"Explanation: ";font-weight:600}
+.overall{margin-top:12px;background:#f3f0ff;border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px;font-size:14px}
+.overall::before{content:"Overall explanation";display:block;font-weight:700;margin-bottom:4px}
+.actions{margin-top:10px;display:flex;gap:10px;align-items:center}
+.actions button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:6px 14px;font-weight:600;cursor:pointer}
+.actions button:disabled{opacity:.4;cursor:default}
+.hint{font-size:13px;color:var(--muted)}
+code{background:#eef0f6;padding:1px 5px;border-radius:4px;font:13px Consolas,Menlo,monospace}
+pre{background:#1f2330;color:#e6e9f2;padding:12px;border-radius:8px;overflow:auto}pre code{background:none;color:inherit}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+nav.toc a{font-size:13px;padding:3px 8px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;min-width:2.4em;text-align:center}
+nav.toc a.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+nav.toc a.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+ul.idx li{margin:8px 0;font-size:16px}
+.final{background:var(--card);border:2px solid var(--accent);border-radius:10px;padding:18px 20px;margin-top:28px;scroll-margin-top:70px}
+.final h2{margin:0 0 10px;font-size:20px}
+.big{font-size:34px;font-weight:800}.big.pass{color:var(--ok)}.big.fail{color:var(--bad)}
+.bar{height:12px;background:#eef0f6;border-radius:999px;overflow:hidden;margin:10px 0;position:relative}
+.bar span{display:block;height:100%;background:var(--ok)}.bar i{position:absolute;top:0;bottom:0;left:70%;border-left:2px dashed var(--ink)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 14px;font-size:14px}
+.final table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+.final th,.final td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}.final td.n{text-align:right;white-space:nowrap}
+.wronglist a{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:6px;background:var(--badbg);color:var(--bad);text-decoration:none;font-size:13px}
+</style></head>
+<body><header><h1>GH-200 GitHub Actions – Practice Tests (quiz mode)</h1></header><main>
+<p>Pick an answer to see whether it is correct, with the explanation for every option. For "Select TWO/THREE" questions, choose the required number of options and press <b>Check answer</b>. Progress is saved in this browser; use <b>Reset</b> on a test page to start over.</p>
+<ul class="idx"><li><a href="GH-200%20Practice%20Test%201.html">Practice Test 1</a> — 65 questions <span class="hint" data-key="gh200-origins-test-1" data-n="65"></span></li><li><a href="GH-200%20Practice%20Test%202.html">Practice Test 2</a> — 65 questions <span class="hint" data-key="gh200-origins-test-2" data-n="65"></span></li><li><a href="GH-200%20Practice%20Test%203.html">Practice Test 3</a> — 65 questions <span class="hint" data-key="gh200-origins-test-3" data-n="65"></span></li><li><a href="GH-200%20Practice%20Test%204.html">Practice Test 4</a> — 65 questions <span class="hint" data-key="gh200-origins-test-4" data-n="65"></span></li><li><a href="GH-200%20Practice%20Test%205.html">Practice Test 5</a> — 65 questions <span class="hint" data-key="gh200-origins-test-5" data-n="65"></span></li><li><a href="GH-200%20Practice%20Test%206.html">Practice Test 6</a> — 65 questions <span class="hint" data-key="gh200-origins-test-6" data-n="65"></span></li><li><a href="GH-200%20Practice%20Test%207.html">Practice Test 7 (TheServerSide)</a> — 35 questions <span class="hint" data-key="gh200-theserverside-test-7" data-n="35"></span></li><li><a href="GH-200%20Practice%20Test%209.html">Practice Test 9 (ghcertified)</a> — 184 questions <span class="hint" data-key="gh200-ghcertified-test-9" data-n="184"></span></li><li><a href="GH-200%20Practice%20Test%2010.html">Practice Test 10 (Study Guide)</a> — 70 questions <span class="hint" data-key="gh200-studyguide-test-10" data-n="70"></span></li></ul>
+</main><script>document.querySelectorAll('[data-key]').forEach(e=>{const s=JSON.parse(localStorage.getItem(e.dataset.key)||'{}');const a=Object.keys(s).length;if(!a)return;const c=Object.values(s).filter(v=>v.ok).length;e.textContent='· answered '+a+'/'+e.dataset.n+', correct '+c})</script></body></html>
