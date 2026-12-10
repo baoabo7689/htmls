@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML pages</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    input { width: 100%; padding: .5rem; margin-bottom: 1rem; font-size: 1rem; box-sizing: border-box; }
+    h3 { margin: 1.2rem 0 .3rem; color: #555; }
+    li { margin: .25rem 0; }
+  </style>
+</head>
+<body>
+  <h1>HTML pages</h1>
+  <input id="filter" placeholder="Filter…" autofocus>
+  <div id="list">Loading…</div>
+  <script>
+    const owner = 'baoabo7689', repo = 'htmls', branch = 'main';
+    const list = document.getElementById('list');
+    const filter = document.getElementById('filter');
+    let files = [];
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function render() {
+      const query = filter.value.toLowerCase();
+      const groups = {};
+      for (const path of files.filter(p => p.toLowerCase().includes(query))) {
+        const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+        (groups[folder] ??= []).push(path);
+      }
+      list.innerHTML = Object.keys(groups).sort().map(folder =>
+        (folder ? `<h3>${escapeHtml(folder)}</h3>` : '') +
+        '<ul>' + groups[folder].map(path =>
+          `<li><a href="${encodeURI(path)}">${escapeHtml(path.split('/').pop().replace(/\.html$/, ''))}</a></li>`
+        ).join('') + '</ul>'
+      ).join('') || 'No pages.';
+    }
+
+    fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`)
+      .then(response => response.ok ? response.json() : Promise.reject(response.status))
+      .then(data => {
+        files = data.tree
+          .filter(entry => entry.type === 'blob' && entry.path.endsWith('.html') && entry.path !== 'index.html')
+          .map(entry => entry.path)
+          .sort();
+        render();
+      })
+      .catch(() => list.textContent = 'Could not load the file list.');
+    filter.addEventListener('input', render);
+  </script>
+</body>
+</html>
