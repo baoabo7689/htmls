@@ -1,0 +1,31 @@
+
+=====================================================================================	
+
+base on code in D:\Ps\BB
+please suggest new github repo name,
+I want to put html files into it
+and access to view in browser like
+baoabo7689.github.io/htmls/abc...
+Maybe there is index page list links to html files
+[dynamically]
+
+=====================================================================================	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=====================================================================================	
