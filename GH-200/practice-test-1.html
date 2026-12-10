@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitHub Actions (GH-200) – Practice Test 1 – Correct answers</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; max-width: 980px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; line-height: 1.5; background: #f6f8fa; }
+  h1 { margin-bottom: .2rem; }
+  .meta { color: #59636e; margin-bottom: 1.5rem; }
+  .q { background: #fff; border: 1px solid #d1d9e0; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .q h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
+  .domain { display: inline-block; font-size: .75rem; background: #ddf4ff; color: #0969da; border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+  .multi { background: #fff8c5; color: #7d4e00; }
+  .question { margin: .3rem 0 .7rem; }
+  .ans { border-left: 4px solid #1a7f37; background: #dafbe1; padding: .5rem .75rem; margin: .5rem 0; border-radius: 0 6px 6px 0; }
+  .ans b { color: #1a7f37; }
+  .why { margin: .3rem 0 .2rem; color: #333; }
+  .note { border-left: 4px solid #bf8700; background: #fff8c5; padding: .4rem .75rem; margin-top: .5rem; font-size: .92rem; border-radius: 0 6px 6px 0; }
+  code { background: #eff1f3; padding: 1px 4px; border-radius: 4px; font-size: .9em; }
+  .toc a { margin-right: .4rem; }
+</style>
+</head>
+<body>
+<h1>GitHub Actions (GH-200) – Practice Test 1</h1>
+<div class="meta">65 questions, translated from Spanish. Only the correct answers are shown, each with an explanation. Questions marked <span class="domain multi">choose 2/3</span> have more than one correct answer.<br>
+<span style="color:#7d4e00">⚠ Yellow notes</span> mark answers the quiz counts as correct that don't match how GitHub Actions actually works. Know the quiz's answer, but don't rely on it as fact.</div>
+
+<div class="q"><h2>Q1 <span class="domain">Job Matrix</span></h2>
+<div class="question">A fintech startup with 12 engineers needs to run unit tests on Node.js 14, 16 and 18 on every push, but the budget only allows two concurrent jobs at a time. What should the team choose?</div>
+<div class="ans"><b>✔ Define a matrix strategy for Node.js 14, 16 and 18 and add <code>max-parallel: 2</code> to the matrix configuration.</b>
+<div class="why"><code>max-parallel</code> tells GitHub Actions to run at most two matrix jobs at once and queue the third automatically. All three Node versions are tested on every push while staying within the two-concurrent-job limit. Separate workflows, concurrency groups or extra runners don't limit parallelism inside a run, or they ignore the budget.</div></div></div>
+
+<div class="q"><h2>Q2 <span class="domain">Workflow Scheduling</span></h2>
+<div class="question">A healthcare provider must run a nightly security scan of its repository and make sure the scan finishes within one hour to meet compliance regulations. What is the MOST appropriate action?</div>
+<div class="ans"><b>✔ Define a scheduled workflow using <code>on: schedule</code> with a nightly cron expression and set <code>jobs.&lt;job_id&gt;.timeout-minutes: 60</code> to enforce the one-hour limit.</b>
+<div class="why"><code>schedule</code> runs the workflow automatically every night. <code>timeout-minutes: 60</code> makes GitHub cancel the job if it runs longer than an hour. The default timeout is 360 minutes (6 hours) per job, so without it the one-hour window isn't guaranteed.</div></div></div>
+
+<div class="q"><h2>Q3 <span class="domain">GitHub Actions</span></h2>
+<div class="question">A retail e-commerce company wants only workflows defined in the internal "deployment-templates" repository to be able to deploy to production, using only native GitHub settings and no third-party apps. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Create a protected environment called "production" and add required reviewers limited to a team that has write access only to the internal "deployment-templates" repository.</b>
+<div class="why">Environment protection rules can require reviewer approval before a job can access the environment. Limiting approvers to the deployment-templates team means a deployment from another repo can't proceed without that team's manual approval. Branch protection, CODEOWNERS, "Allowed actions", environment secrets and repository_dispatch work at the wrong scope or can't enforce cross-repo restrictions.</div></div></div>
+
+<div class="q"><h2>Q4 <span class="domain">Runner Autoscaling</span></h2>
+<div class="question">A logistics company plans to run heavy data-transformation jobs on on-premises GPU nodes managed by an Actions Runner Controller (ARC) cluster, keeping operational overhead minimal. What should be done FIRST?</div>
+<div class="ans"><b>✔ Deploy Actions Runner Controller using the official Helm chart and enable its autoscaling for the GPU-enabled node pools.</b>
+<div class="why">Installing ARC with Helm sets up the control plane that automatically provisions and removes runners on GPU nodes. With autoscaling, runners exist only when a workflow needs GPU resources. Custom images, concurrency settings and the like come after the controller exists. Hosted runners can't get GPU drivers added.</div></div></div>
+
+<div class="q"><h2>Q5 <span class="domain">Secrets Management</span></h2>
+<div class="question">A government agency needs to mask secret tokens in workflow logs and abort the whole workflow if a compliance check fails, while keeping a detailed audit trail. What should the team choose?</div>
+<div class="ans"><b>✔ Add <code>::add-mask::</code> statements for each secret and enable <code>fail-fast: true</code> at workflow level so the run stops on a compliance failure, keeping the run logs as the audit trail.</b>
+<div class="why"><code>::add-mask::</code> replaces every later occurrence of the value with <code>***</code> in the logs. Fail-fast cancels in-progress jobs as soon as one job fails. The run history stays in the Actions UI as the audit record. Plaintext env vars, <code>continue-on-error</code>, <code>if: always()</code> or turning masking off all either leak the secret or keep the pipeline running.</div></div>
+<div class="note">⚠ In real GitHub Actions, <code>fail-fast</code> exists only under <code>strategy:</code> (matrix jobs) and is already <code>true</code> by default. There's no workflow-level <code>fail-fast</code>. To stop other jobs, use <code>needs:</code> dependencies or cancel the run.</div></div>
+
+<div class="q"><h2>Q6 <span class="domain">Reusable Workflows</span></h2>
+<div class="question">A manufacturer has several product lines that share one build process but need different artifact naming, and the team lacks skills in writing complex YAML. What is the MOST appropriate action?</div>
+<div class="ans"><b>✔ Extract the shared build steps into a reusable workflow that exposes an input for the artifact name, then create a thin wrapper workflow per product line that calls the reusable workflow with the right name.</b>
+<div class="why">The complex logic is written once. Each wrapper only sets one input, which matches the team's skill level. There's a single source of truth and no duplicated code. Copying the whole workflow breaks DRY, and renaming artifacts after upload adds complexity.</div></div></div>
+
+<div class="q"><h2>Q7 <span class="domain">Event Triggers</span></h2>
+<div class="question">A SaaS startup wants CI jobs to run only when files under "/infra" change, but also needs to dispatch the workflow manually for emergency hot-fixes. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Add both <code>push</code> with a <code>paths</code> filter for <code>infra/**</code> and <code>workflow_dispatch</code> under the workflow's <code>on</code> section.</b>
+<div class="why">The <code>paths</code> filter limits automatic runs to changes under <code>/infra</code>. <code>workflow_dispatch</code> lets an authorized user start the workflow manually at any time.</div></div></div>
+
+<div class="q"><h2>Q8 <span class="domain">Secrets Management</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A finance company must rotate AWS credentials monthly, limit secret exposure in logs, and stay within a limited budget for secret-scanning tools. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Add the <code>add-mask</code> command for each secret and set <code>ACTIONS_STEP_DEBUG=false</code> so secrets aren't shown in the workflow logs.</b>
+<div class="why">Masking plus disabling step debug keeps sensitive values out of plaintext logs, at no extra cost.</div></div>
+<div class="ans"><b>✔ Use AWS Secrets Manager to schedule automatic monthly rotation of the IAM access keys, and have the workflow fetch the current secret at runtime.</b>
+<div class="why">Secrets Manager can rotate IAM keys on a monthly schedule, which meets the rotation requirement. The workflow never stores static credentials, and the managed service costs little.</div></div></div>
+
+<div class="q"><h2>Q9 <span class="domain">Self-Hosted Runners</span> <span class="domain multi">choose 3</span></h2>
+<div class="question">A large retailer wants to parallelize image-processing tasks on ARC-managed self-hosted runners, capture runtime metrics for every job, and scale runners down after ten minutes of inactivity, with a two-week deadline. Which THREE options meet the requirements?</div>
+<div class="ans"><b>✔ Use a matrix strategy to run the image-processing steps in parallel across multiple self-hosted runners.</b>
+<div class="why">A matrix creates a separate job per entry, and ARC schedules each job on its own runner. That gives real parallelism.</div></div>
+<div class="ans"><b>✔ Deploy ARC's built-in Prometheus exporter and create Prometheus alerts to capture per-job runtime metrics.</b>
+<div class="why">ARC exposes metrics such as job start time, duration and runner status, which you can scrape, graph and alert on.</div></div>
+<div class="ans"><b>✔ Configure the ARC RunnerDeployment with <code>scaleDownDelaySeconds</code> set to 600 so idle runners are terminated after ten minutes.</b>
+<div class="why">This setting controls how long a runner can stay idle before ARC removes it. 600 s = 10 minutes.</div></div>
+<div class="note">⚠ In legacy ARC, the field is <code>scaleDownDelaySecondsAfterScaleOut</code> on the <code>HorizontalRunnerAutoscaler</code>, not on the RunnerDeployment.</div></div>
+
+<div class="q"><h2>Q10 <span class="domain">Workflow Triggers</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A telemedicine platform needs integration tests to run on pull requests targeting <code>develop</code> and when release tags are created, while meeting HIPAA logging requirements on a limited CI budget. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Configure <code>on:</code> with <code>pull_request</code> filtered to the <code>develop</code> branch and <code>push</code> filtered to tag patterns.</b>
+<div class="why"><code>pull_request: branches: [develop]</code> limits runs to PRs into develop. <code>push: tags: ['v*']</code> fires when release tags are created. Precise triggers save CI minutes and keep logs focused.</div></div>
+<div class="ans"><b>✔ Run the workflow on a self-hosted runner in a HIPAA-compliant environment.</b>
+<div class="why">Logs stay inside a protected network (for example, a VPC). Self-hosted runners also aren't billed per minute the way GitHub-hosted runners are, which helps the budget.</div></div></div>
+
+<div class="q"><h2>Q11 <span class="domain">Workflow Design</span></h2>
+<div class="question">A fintech startup with a $10,000 CI budget must guarantee that unit tests run before any deployment step, while keeping the workflow file as simple as possible. What should the team choose?</div>
+<div class="ans"><b>✔ Add a <code>run: npm test</code> step directly before the deploy step in the same job.</b>
+<div class="why">Steps in a job run in order on the same runner, so the tests always run first. If they fail, the deploy step doesn't run. It takes no extra jobs or <code>needs</code> dependencies and only a few lines.</div></div></div>
+
+<div class="q"><h2>Q12 <span class="domain">Workflow Triggers</span></h2>
+<div class="question">A healthcare provider must comply with regulations requiring every code change to be reviewed before it reaches production, with a release deadline in three days. Which event trigger should be configured to enforce this?</div>
+<div class="ans"><b>✔ <code>pull_request</code></b>
+<div class="why"><code>pull_request</code> fires when a PR is opened, synchronized or reopened. Combined with branch protection and required reviewers, no code reaches the production branch without review.</div></div></div>
+
+<div class="q"><h2>Q13 <span class="domain">Concurrency Control</span></h2>
+<div class="question">A retail e-commerce team is limited to three simultaneous workflow runs to stay within its GitHub Actions quota, and must prevent new runs from starting when the limit is reached. What should be done FIRST?</div>
+<div class="ans"><b>✔ Add a <code>concurrency</code> block that defines a shared group and sets <code>cancel-in-progress: false</code>, so extra runs are queued instead of started.</b>
+<div class="why"><code>concurrency</code> groups runs and controls what happens when a new run starts while another run in the same group is active. With <code>cancel-in-progress: false</code>, new runs wait instead of cancelling the active one. Combined with a separate check or queue, that enforces the limit.</div></div>
+<div class="note">⚠ A concurrency group allows only <b>one</b> running and <b>one</b> pending run. It can't express "three at a time", and an older pending run is replaced by a newer one.</div></div>
+
+<div class="q"><h2>Q14 <span class="domain">Runner Scaling</span></h2>
+<div class="question">A logistics company processes sensitive data on on-premises servers and wants ARC runners with the least operational overhead plus automatic scaling. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Deploy a Runner Scale Set on the on-prem Kubernetes cluster using the default autoscaling policy based on the number of queued workflows/jobs.</b>
+<div class="why">A Runner Scale Set creates ephemeral runner pods only when jobs are queued and removes them when idle, so there's real autoscaling with minimal effort. The data never leaves the company's own cluster.</div></div></div>
+
+<div class="q"><h2>Q15 <span class="domain">GitHub Actions</span></h2>
+<div class="question">A government agency must make sure API keys never appear in workflow logs. Which workflow command masks these values at runtime?</div>
+<div class="ans"><b>✔ <code>::add-mask::</code></b>
+<div class="why">It tells the runner to replace every occurrence of the value with <code>***</code> in the log output, even if the value is printed later.</div></div></div>
+
+<div class="q"><h2>Q16 <span class="domain">Matrix Builds</span></h2>
+<div class="question">A manufacturer must test its app on Linux and Windows, but the release window allows only one hour for the full matrix build. What is the MOST appropriate way to configure the matrix?</div>
+<div class="ans"><b>✔ Set <code>max-parallel: 2</code> in the matrix configuration so the Linux and Windows jobs run concurrently.</b>
+<div class="why"><code>max-parallel</code> controls how many matrix jobs run at once. Allowing two in parallel lets both OS builds finish within the hour, provided each job fits in that time on its own.</div></div>
+<div class="note">⚠ Matrix jobs already run in parallel by default, limited only by available runners. <code>max-parallel</code> <i>limits</i> concurrency rather than enabling it.</div></div>
+
+<div class="q"><h2>Q17 <span class="domain">Environment Protection</span></h2>
+<div class="question">A finance company must enforce multi-party approval for every production deployment and can't spend more than $5,000 a year on secret-management tools. What configuration protects production?</div>
+<div class="ans"><b>✔ Configure an environment protection rule requiring at least two required reviewers, and use GitHub's free encrypted secrets.</b>
+<div class="why">Two required reviewers means no single person can push to production. GitHub encrypted secrets come at no extra cost.</div></div></div>
+
+<div class="q"><h2>Q18 <span class="domain">Workflow Triggers</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A fast-growing startup wants its workflow to run on pushes to <code>main</code>, on release-tag creation and on a nightly schedule, but repository policy limits the number of distinct triggers per workflow. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Combine the push and tag triggers into one <code>push</code> event using <code>branches</code> and <code>tags</code> filters.</b>
+<div class="why">Branch pushes and tag creations are both the <code>push</code> event, so <code>branches: [main]</code> and <code>tags: ['v*']</code> fit in one trigger definition.</div></div>
+<div class="ans"><b>✔ Move the nightly schedule into a separate workflow file, keeping push and tag together.</b>
+<div class="why">The original workflow then has a single distinct trigger (<code>push</code>), and the nightly run still happens in its own workflow.</div></div></div>
+
+<div class="q"><h2>Q19 <span class="domain">Runner Autoscaling</span> <span class="domain multi">choose 3</span></h2>
+<div class="question">A healthcare provider is building a HIPAA-compliant service on ARC runners. It must scale runners by queue length, pin runners to a specific availability zone for data residency, and enable Docker layer caching to speed up builds. Which THREE options meet the requirements?</div>
+<div class="ans"><b>✔ Configure a Kubernetes Horizontal Pod Autoscaler (HPA) on the RunnerReplicaSet that scales on a GitHub workflow queue-length metric.</b>
+<div class="why">The autoscaler watches the number of pending jobs and adds or removes runner pods to match.</div></div>
+<div class="ans"><b>✔ Add a <code>nodeSelector</code> or required <code>nodeAffinity</code> to the RunnerDeployment matching the zone label (for example, <code>topology.kubernetes.io/zone=us-east-1a</code>).</b>
+<div class="why">This forces the scheduler to place runner pods only on nodes in that zone, which guarantees data residency.</div></div>
+<div class="ans"><b>✔ Mount a PersistentVolumeClaim at <code>/var/lib/docker</code> in each runner pod so Docker can reuse previously built layers.</b>
+<div class="why">Persisting the Docker layer cache lets later builds reuse layers instead of rebuilding the full image.</div></div>
+<div class="note">⚠ In ARC, queue-based scaling is done with ARC's own <code>HorizontalRunnerAutoscaler</code> (legacy) or a Runner Scale Set, not a plain Kubernetes HPA.</div></div>
+
+<div class="q"><h2>Q20 <span class="domain">Workflow Commands</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A logistics company wants CI to show warnings for deprecated API usage without failing the job, and to add a custom annotation linking to the internal ticket system for any failed test. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Use the <code>::warning::</code> workflow command for deprecation warnings.</b>
+<div class="why">It creates a warning annotation visible in the run summary without failing the step or job.</div></div>
+<div class="ans"><b>✔ Use the <code>::error::</code> workflow command with a message containing the ticket-system URL.</b>
+<div class="why">It creates a highlighted error annotation, and the URL gives a clickable link for fast triage.</div></div></div>
+
+<div class="q"><h2>Q21 <span class="domain">Matrix Strategies</span></h2>
+<div class="question">A three-person fintech team must run unit tests on Node.js 14, 16 and 18 on every push, with a monthly CI budget under $200. They want no duplicated jobs and test results per version. What should the team choose?</div>
+<div class="ans"><b>✔ Use a job matrix to run the same test job against Node.js 14, 16 and 18 in parallel within a single workflow.</b>
+<div class="why">The matrix creates one job instance per version from a single definition, with no duplication. Each instance has its own results, so failures are easy to attribute to a version, and running in parallel keeps total run time short.</div></div></div>
+
+<div class="q"><h2>Q22 <span class="domain">Workflow Triggers</span></h2>
+<div class="question">A healthcare provider's compliance office requires that any PR modifying files in <code>/infra</code> triggers a vulnerability scan before it can merge, and the scan must not run for documentation changes. What is the MOST appropriate action?</div>
+<div class="ans"><b>✔ Add a workflow triggered by <code>pull_request</code> with <code>paths: ['infra/**']</code> and <code>paths-ignore: ['docs/**', '*.md']</code>, and make it a required status check in branch protection.</b>
+<div class="why">The path filters limit the scan to infra changes. As a required status check, the PR can't merge until the scan passes.</div></div>
+<div class="note">⚠ GitHub doesn't allow <code>paths</code> and <code>paths-ignore</code> on the same event. You'd use <code>paths</code> with <code>!</code> negation patterns instead. Also, a required check whose workflow is skipped by a path filter stays "Pending" and blocks the merge.</div></div>
+
+<div class="q"><h2>Q23 <span class="domain">Environments</span></h2>
+<div class="question">A retail e-commerce company is preparing for Black Friday. Only senior engineers may approve production deployment runs, and concurrent deployments must be prevented to avoid downtime. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Define a protected "production" environment with required reviewers limited to senior engineers, and add a workflow <code>concurrency</code> block with a group (for example, "production") and <code>cancel-in-progress: true</code>.</b>
+<div class="why">The environment enforces senior-only approval. The concurrency group makes sure only one deployment run executes at a time.</div></div></div>
+
+<div class="q"><h2>Q24 <span class="domain">Self-Hosted Runners</span></h2>
+<div class="question">A logistics company is moving CI to an Azure Kubernetes Service (AKS) cluster with ARC-managed self-hosted runners, on a tight budget, wanting the LOWEST operational overhead. What should be done FIRST?</div>
+<div class="ans"><b>✔ Deploy Actions Runner Controller on the AKS cluster using the official Helm chart.</b>
+<div class="why">The controller automates provisioning, scaling and the lifecycle of runner pods. Helm gives a repeatable, versioned install with minimal setup. Everything else builds on it.</div></div></div>
+
+<div class="q"><h2>Q25 <span class="domain">Artifacts Management</span></h2>
+<div class="question">A government agency must record the size of every build artifact and automatically cancel the workflow if the size exceeds 500 MB. What should the team choose?</div>
+<div class="ans"><b>✔ Add a step that uploads the artifact, then a later step using <code>actions/github-script</code> to query the uploaded artifact's size and call the GitHub REST API to cancel the workflow when it exceeds 500 MB.</b>
+<div class="why"><code>actions/github-script</code> runs JavaScript with an authenticated Octokit client, so it can read the artifact's size and call <code>octokit.rest.actions.cancelWorkflowRun</code> to stop the run immediately.</div></div></div>
+
+<div class="q"><h2>Q26 <span class="domain">GitHub Actions</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A manufacturer builds firmware with GitHub Actions. The workflow must run on every tag push and also nightly at 02:00 UTC to catch missed tags, and the nightly run should be limited to the <code>stable</code> branch. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Add a <code>push</code> trigger with <code>tags: ['*']</code>.</b>
+<div class="why">The workflow then runs every time a tag is created or updated.</div></div>
+<div class="ans"><b>✔ Add a <code>schedule</code> trigger with a cron for 02:00 UTC and an <code>if: github.ref == 'refs/heads/stable'</code> condition on the job.</b>
+<div class="why">A schedule fires regardless of branch, so the <code>if</code> restricts the job to the stable branch.</div></div>
+<div class="note">⚠ Scheduled runs always use the default branch, so <code>github.ref</code> is the default branch. The <code>if</code> only works if <code>stable</code> is the default branch. Otherwise, check out <code>stable</code> explicitly.</div></div>
+
+<div class="q"><h2>Q27 <span class="domain">Runner Security</span> <span class="domain multi">choose 3</span></h2>
+<div class="question">A financial-services company uses several self-hosted runner groups: a DMZ group for external audits, a secure-VPC group for internal builds and a shared low-risk pool. It must (i) make workflow permissions read-only for external contributors, (ii) allow only the DMZ group to run jobs triggered by external pull requests, and (iii) enforce a 24-hour token expiry for all runners. Which THREE options meet the requirements?</div>
+<div class="ans"><b>✔ Set the repository's default workflow permissions to read-only and enable "Require approval for actions and reusable workflows from forks".</b>
+<div class="why">This meets (i). Every run gets only read access to repository contents, and fork code can't run automatically with write rights.</div></div>
+<div class="ans"><b>✔ Configure the organization's self-hosted runner policy so only the DMZ runner group is allowed for workflows triggered by pull requests from forks.</b>
+<div class="why">This meets (ii). External PRs can never reach the internal or shared runners.</div></div>
+<div class="ans"><b>✔ Set the runner registration token expiry to 24 hours in the organization settings.</b>
+<div class="why">This meets (iii). It shortens the window in which a stolen token could be reused.</div></div>
+<div class="note">⚠ Registration tokens have a fixed 1-hour lifetime that can't be configured. To limit runner lifetime, use ephemeral (<code>--ephemeral</code>) runners.</div></div>
+
+<div class="q"><h2>Q28 <span class="domain">Audit Reporting</span></h2>
+<div class="question">A mid-size fintech must produce an audit report of all failed workflow runs in the last 30 days for a regulator. The team uses the GitHub web UI and API but has limited scripting experience. What should the team choose?</div>
+<div class="ans"><b>✔ Use the REST API "List workflow runs" endpoint with <code>status=failure</code> and a 30-day <code>created</code> date filter, called from the API explorer in the docs, and download the JSON.</b>
+<div class="why">The endpoint returns exactly that data, and the interactive explorer needs no code.</div></div></div>
+
+<div class="q"><h2>Q29 <span class="domain">CI Badges</span></h2>
+<div class="question">A healthcare provider wants to show the CI status of its public documentation repository on an internal wiki, but the badge URL must not expose any token or private-repository information. What should the team choose?</div>
+<div class="ans"><b>✔ Use the built-in public badge URL <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/actions/workflows/&lt;workflow-file&gt;.yml/badge.svg</code>, which needs no token or private data.</b>
+<div class="why">For public repos, this endpoint returns an SVG of the latest run status without authentication, so it's safe to embed anywhere.</div></div></div>
+
+<div class="q"><h2>Q30 <span class="domain">Reusable Workflows</span></h2>
+<div class="question">A logistics company with a strict $5,000 automation budget must enforce a standard build-and-test pipeline across 12 repositories, with a single source of truth. What should the team choose?</div>
+<div class="ans"><b>✔ Create a reusable workflow in a dedicated repository and reference it from each repo using the <code>workflow_call</code> trigger.</b>
+<div class="why">The pipeline lives and is versioned in one place, and each caller references it with one <code>uses:</code> line. That keeps the pipeline consistent, keeps maintenance low, and needs no paid features.</div></div></div>
+
+<div class="q"><h2>Q31 <span class="domain">Workflow Templates</span></h2>
+<div class="question">A new e-commerce dev team must set up CI for a Node.js app in two days with no prior GitHub Actions knowledge. What should the team choose?</div>
+<div class="ans"><b>✔ Create a new workflow from GitHub's built-in "Node.js CI" starter template in the Actions tab and commit it.</b>
+<div class="why">The starter workflow is ready-made YAML from GitHub: it sets up Node, caches dependencies, installs packages and runs tests. You can customize it later.</div></div></div>
+
+<div class="q"><h2>Q32 <span class="domain">Compliance Logging</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A regulated financial company must keep detailed workflow-run logs for compliance. Its DevOps engineers are split between the GitHub UI and the REST API, and the logs must be immutable. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Enable the organization audit log and set up automated export (streaming) of audit events, including workflow runs, to write-once storage such as an S3 bucket with Object Lock.</b>
+<div class="why">The audit log records every workflow run whether it was started from the UI or the API. Immutable storage makes the records tamper-proof.</div></div>
+<div class="ans"><b>✔ Increase the retention of workflow-run logs (the quiz says via the <code>retention-days</code> key) and schedule a script that downloads the logs through the REST API ("Download workflow run logs") into an immutable archive.</b>
+<div class="why">Longer retention covers the compliance window, and an off-GitHub write-once archive meets the audit requirement.</div></div>
+<div class="note">⚠ The <code>retention-days</code> key on <code>actions/upload-artifact</code> applies to <b>artifacts</b>. Log retention is a repository/organization setting (maximum 90 days for public repos, 400 for private).</div></div>
+
+<div class="q"><h2>Q33 <span class="domain">CI Badges</span> <span class="domain multi">choose 3</span></h2>
+<div class="question">A government agency needs CI status badges for dev, staging and production embedded in external docs, following brand rules for colors and text, and cache-friendly to reduce load. Which THREE options meet the requirements?</div>
+<div class="ans"><b>✔ Use the built-in GitHub Actions badge URL with <code>label</code>, <code>color</code> and <code>cache_seconds</code> query parameters per environment.</b>
+<div class="why">The quiz says this gives brand-compliant text and colors plus cache headers, one URL per branch.</div></div>
+<div class="ans"><b>✔ In each workflow, run a third-party action (for example, <code>actions-badge</code>) to generate a custom SVG, commit it to <code>badges/</code>, and serve it from GitHub Pages with suitable <code>Cache-Control</code> headers.</b>
+<div class="why">You get full control over text and color. Each run overwrites the file, so the badge stays current.</div></div>
+<div class="ans"><b>✔ Use a Shields.io dynamic badge that queries the GitHub Actions API, with custom <code>label</code>, <code>color</code> and <code>cacheSeconds</code>.</b>
+<div class="why">Shields.io supports custom text, hex colors and CDN caching via <code>cacheSeconds</code>.</div></div>
+<div class="note">⚠ GitHub's native <code>badge.svg</code> only supports the <code>branch</code> and <code>event</code> query parameters, not <code>label</code>, <code>color</code> or <code>cache_seconds</code>. Shields.io is the right tool for custom styling.</div></div>
+
+<div class="q"><h2>Q34 <span class="domain">Secrets Management</span></h2>
+<div class="question">A manufacturer wants an organization-level reusable workflow that runs security scans and uses secrets from the org secret store, without exposing them to forked repositories. What should the team choose?</div>
+<div class="ans"><b>✔ Create a private reusable workflow in a central repo and call it with <code>workflow_call</code>. Store the credential as an organization secret with visibility "Selected repositories", including only the central repo. Callers can inherit the secret when they invoke the workflow, and forks can't access it.</b>
+<div class="why">GitHub injects org secrets only into runs in repositories on the secret's allow-list, and forks can't reference the private repo. That keeps one source of truth for the scanner token and a safe boundary toward external contributors.</div></div>
+<div class="note">⚠ In practice, secrets are evaluated in the <b>caller's</b> context: <code>secrets: inherit</code> passes the caller repo's secrets. The caller repos would therefore need access to the org secret.</div></div>
+
+<div class="q"><h2>Q35 <span class="domain">CI/CD Optimization</span></h2>
+<div class="question">A retail chain's finance team is building a starter workflow to run dependency vulnerability scans on a Python project, within a limited cloud-compute budget, and the scans must run on every pull request. What should the team choose?</div>
+<div class="ans"><b>✔ Run the scan on a self-hosted runner on the company's own infrastructure, triggered by the <code>pull_request</code> event.</b>
+<div class="why">Existing hardware means no paid cloud compute, and <code>pull_request</code> gives feedback on every PR before merge.</div></div></div>
+
+<div class="q"><h2>Q36 <span class="domain">Reusable Workflows</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A logistics provider wants to use an org-level reusable workflow with a matrix to test a container image on Ubuntu, Windows and macOS runners, while keeping it DRY with minimal maintenance. Which TWO steps are required?</div>
+<div class="ans"><b>✔ Add an <code>on: workflow_call</code> trigger with an <code>os</code> input to the reusable workflow.</b>
+<div class="why"><code>workflow_call</code> makes the workflow callable, and the <code>os</code> input lets the caller pass the runner type.</div></div>
+<div class="ans"><b>✔ In the caller, define a matrix <code>os: [ubuntu-latest, windows-latest, macos-latest]</code> and pass <code>${{ matrix.os }}</code> under the reusable workflow's <code>with:</code>.</b>
+<div class="why">The matrix expands into three parallel calls, one per OS. This is the standard way to combine a matrix with a reusable workflow.</div></div></div>
+
+<div class="q"><h2>Q37 <span class="domain">Log Retention</span></h2>
+<div class="question">A government IT department has hit its GitHub Actions storage quota for workflow-run logs and must archive runs older than 90 days to comply with a retention policy. What should be done FIRST?</div>
+<div class="ans"><b>✔ Use the GitHub API or CLI to download and archive the logs of all runs older than 90 days, then delete them from GitHub.</b>
+<div class="why">The policy requires keeping the logs outside GitHub before freeing space. Download first, delete only after a successful archive, so no data is lost.</div></div></div>
+
+<div class="q"><h2>Q38 <span class="domain">Workflow Monitoring</span></h2>
+<div class="question">A five-person fintech team must demonstrate PCI-DSS compliance within three days, with no budget for paid monitoring. They need to review the last 30 workflow runs to find failed jobs across branches. What is the MOST cost-effective way?</div>
+<div class="ans"><b>✔ Open the repo's Actions tab, select "All workflows", and use the run-history list for the 30 most recent runs, filtering by branch as needed.</b>
+<div class="why">The built-in UI is free, needs no scripts, and supports filtering by branch and status.</div></div></div>
+
+<div class="q"><h2>Q39 <span class="domain">CI Badges</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A HIPAA-compliant national healthcare organization wants to show its critical CI pipeline status on an internal Confluence page and a public API-docs site. Branding allows only a dynamic SVG or a static PNG badge, and ops requires automatic updates. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Use a GitHub Actions workflow that generates a dynamic SVG badge reflecting pipeline status and publishes it at the repo's raw-content URL for embedding.</b>
+<div class="why">The badge is an SVG that updates on every CI run, needs no extra services, and can be embedded in both places.</div></div>
+<div class="ans"><b>✔ Use a third-party badge service such as shields.io to provide a dynamic SVG that reflects GitHub Actions status automatically.</b>
+<div class="why">No custom code or infrastructure. The badge updates whenever the status changes and is SVG, as branding requires.</div></div></div>
+
+<div class="q"><h2>Q40 <span class="domain">Reusable Workflows</span></h2>
+<div class="question">A multinational manufacturer with a monorepo of dozens of product lines wants a standardized CI pipeline for all teams, with no third-party CI tools allowed. An org-level reusable workflow exists, but several new teams have only read access to the repo. What is the MOST secure, lightweight way for those teams to consume it?</div>
+<div class="ans"><b>✔ Add a minimal wrapper workflow in each team's own repo that calls the org reusable workflow with <code>uses: org/repo/.github/workflows/ci.yml@v1</code>, while giving the teams only read permission on the central workflow repo.</b>
+<div class="why">Teams edit only their own wrapper, where they have write access. The CI logic stays central and versioned (<code>@v1</code>), and no extra CI services are needed.</div></div></div>
+
+<div class="q"><h2>Q41 <span class="domain">Custom Actions</span></h2>
+<div class="question">A mid-size financial-services firm needs a custom GitHub Action that validates PRs against its internal compliance checklist, with a $5,000 tool budget and a two-week deadline. What should the team choose?</div>
+<div class="ans"><b>✔ Build a custom JavaScript action committed to the repo, running on free GitHub-hosted runners, with the checklist logic coded inline.</b>
+<div class="why">A JavaScript action is quick to build with existing skills, has no license fees, is versioned with the code, and gives compliance feedback on every PR.</div></div></div>
+
+<div class="q"><h2>Q42 <span class="domain">Reusable Actions</span></h2>
+<div class="question">A healthcare startup wants to package an open-source security scanner as a reusable GitHub Action, but only two developers know Docker. They need the lowest operational overhead on a modest budget. What is the MOST appropriate action?</div>
+<div class="ans"><b>✔ Build a Docker-based action that pulls the scanner's public Docker image at runtime, without maintaining its own Dockerfile.</b>
+<div class="why">In <code>action.yml</code>, use <code>runs.using: docker</code> with <code>image: docker://&lt;public-image&gt;</code>. There's no Dockerfile to write or maintain, and only minimal Docker knowledge is needed.</div></div></div>
+
+<div class="q"><h2>Q43 <span class="domain">Workflow Security</span></h2>
+<div class="question">An online retailer must create a GitHub composite action that coordinates linting, unit tests and deployment to staging while meeting PCI-DSS. The deadline is next Monday. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Create a reusable workflow that runs lint, tests and deploy as separate jobs, uses <code>environment: staging</code> with required reviewers, stores deployment credentials as encrypted repository secrets, and runs the deploy job on a self-hosted runner inside a VPC.</b>
+<div class="why">Separate jobs give clear failure boundaries. The environment's required reviewers provide the change control PCI-DSS asks for. Encrypted secrets and a runner inside the VPC keep credentials on a protected network. A composite action can't use environments or separate jobs, so a reusable workflow is the better fit.</div></div></div>
+
+<div class="q"><h2>Q44 <span class="domain">Action Dependencies</span></h2>
+<div class="question">A logistics company's CI fails with "module not found" when a JavaScript-based action runs on <code>ubuntu-latest</code>. The deadline is tight. What should be done FIRST?</div>
+<div class="ans"><b>✔ Insert an <code>actions/setup-node</code> step and run <code>npm ci</code> (or <code>npm install</code>) to install the action's dependencies before it runs.</b>
+<div class="why">The runner starts clean, without the packages from the action's <code>package.json</code>. Installing them fixes the error.</div></div>
+<div class="note">⚠ Best practice is for a published JavaScript action to bundle its dependencies (commit <code>node_modules</code> or build a single file with <code>ncc</code>). The runner doesn't install them.</div></div>
+
+<div class="q"><h2>Q45 <span class="domain">Open-Source Compliance</span></h2>
+<div class="question">A government agency plans to publish a new GitHub Action on the public Marketplace. It must have correct license information, follow the agency's open-source policy, and stay within a $2,000 budget for documentation and review. What should the team choose?</div>
+<div class="ans"><b>✔ Choose the agency-approved Apache 2.0 license, allocate $1,000 to thorough documentation and $1,000 to a third-party compliance audit, for $2,000 in total.</b>
+<div class="why">This option uses an approved license, documents usage and license notices clearly, includes the independent review the policy requires, and stays exactly within budget.</div></div></div>
+
+<div class="q"><h2>Q46 <span class="domain">Runner Storage Management</span></h2>
+<div class="question">A manufacturing plant uses a Docker-based action for large-scale data transformation, and frequent storage-quota warnings cancel jobs. The team can add only 10 GB of storage and must minimize runtime errors. What is the MOST appropriate action?</div>
+<div class="ans"><b>✔ Change the Docker action to stream intermediate results to external storage (for example, Amazon S3) instead of the runner's file system.</b>
+<div class="why">Moving large intermediate files off the runner removes the disk pressure. The extra 10 GB then serves as a safety buffer rather than the fix.</div></div></div>
+
+<div class="q"><h2>Q47 <span class="domain">Composite Actions</span></h2>
+<div class="question">A fintech startup is designing a composite action that reuses an existing JavaScript action for code analysis and a Docker action for container scanning. It must avoid circular dependencies and meet financial data-protection rules. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Create a composite action that calls the JavaScript action, then the Docker action, as separate steps, run it in a single job, and restrict permissions and secrets to the minimum needed.</b>
+<div class="why">A composite action can orchestrate other actions as separate <code>uses:</code> steps. Neither inner action calls the composite, so there's no cycle. Least-privilege permissions and secrets meet the compliance requirement.</div></div></div>
+
+<div class="q"><h2>Q48 <span class="domain">Token Permissions</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A national retail chain's custom action intermittently fails with permission-denied errors on private repos. The team must fix it quickly, can't upgrade its plan, and must keep audit logs intact. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Add a <code>permissions:</code> block to the workflow granting <code>contents: write</code> (and any other needed scopes) to the default <code>GITHUB_TOKEN</code>.</b>
+<div class="why">This explicitly grants the built-in token the rights it needs. Its use is still recorded in the standard audit log.</div></div>
+<div class="ans"><b>✔ Create a fine-grained personal access token scoped to the needed repositories, store it as an encrypted secret, and have the action use it instead of <code>GITHUB_TOKEN</code>.</b>
+<div class="why">This gives least-privilege access to exactly the repos needed (including other repos, which <code>GITHUB_TOKEN</code> can't reach). It's logged, and no plan upgrade is needed.</div></div></div>
+
+<div class="q"><h2>Q49 <span class="domain">GitHub Actions</span> <span class="domain multi">choose 3</span></h2>
+<div class="question">A healthcare provider is improving the metadata of its GitHub Actions to make them easier to find on the Marketplace, while meeting HIPAA documentation standards. It can edit <code>action.yml</code>, add badges and update the README, with a $1,500 design budget. Which THREE options meet the requirements?</div>
+<div class="ans"><b>✔ Add relevant searchable tags and a concise description in <code>action.yml</code>.</b>
+<div class="why"><code>action.yml</code> is the main metadata source (name, description, branding), and it costs only editing effort.</div></div>
+<div class="ans"><b>✔ Include a detailed HIPAA compliance statement and usage examples in the README.</b>
+<div class="why">The README is where users look for guidance. It builds trust and helps adoption at no cost.</div></div>
+<div class="ans"><b>✔ Use free shields.io badges for CI and compliance status.</b>
+<div class="why">They're free to embed and signal health and quality, which helps the listing.</div></div></div>
+
+<div class="q"><h2>Q50 <span class="domain">Runner Configuration</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A logistics startup gets occasional timeouts when a Docker-based action pulls large image layers during peak deployment windows. The SLA allows at most a 2% failure rate, and the team can change runner configuration or action arguments but can't upgrade hardware. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Add an <code>actions/cache</code> step to cache Docker image layers between runs.</b>
+<div class="why">Later runs reuse cached layers instead of downloading the full image, so there are far fewer network transfers and timeouts at peak times.</div></div>
+<div class="ans"><b>✔ Increase the job or step timeout (<code>timeout-minutes</code>) to give the pull more time.</b>
+<div class="why">This addresses the symptom directly by letting large pulls finish when latency spikes.</div></div></div>
+
+<div class="q"><h2>Q51 <span class="domain">Secrets Management</span></h2>
+<div class="question">A five-person fintech team needs to encrypt API keys in CI with no third-party costs and little security expertise. They need a custom action that runs entirely inside GitHub Actions within a $2,000 budget. What should the team choose?</div>
+<div class="ans"><b>✔ Develop a custom JavaScript action that uses Node's built-in <code>crypto</code> module to encrypt the API keys locally and returns the ciphertext as a step output.</b>
+<div class="why">It runs entirely on the runner with no external services, and the native library costs nothing. The code is small enough for the team to review and maintain.</div></div></div>
+
+<div class="q"><h2>Q52 <span class="domain">Composite Actions</span></h2>
+<div class="question">A mid-size healthcare software company is building an internal composite action for other teams. It must declare a required input <code>patient-ID</code>, an optional output <code>audit-log URL</code>, and meet HIPAA documentation standards, with one week to finalize the metadata. What is the MOST appropriate action?</div>
+<div class="ans"><b>✔ Create a composite action whose <code>action.yml</code> declares <code>patient-ID</code> under <code>inputs</code> with <code>required: true</code>, declares <code>audit-log-URL</code> under <code>outputs</code>, and add a detailed README following HIPAA documentation guidelines.</b>
+<div class="why">Inputs and outputs are declared directly in <code>action.yml</code> with no packaging step. <code>required: true</code> forces callers to provide the ID. The README covers the documentation standard.</div></div></div>
+
+<div class="q"><h2>Q53 <span class="domain">Action Types</span></h2>
+<div class="question">A logistics company with 30 engineers runs Ubuntu self-hosted runners and must execute a native Linux binary in its deployment workflow, integrated within two days. Should it use a JavaScript, Docker or composite action?</div>
+<div class="ans"><b>✔ A composite action that invokes the native binary directly on the Ubuntu self-hosted runner.</b>
+<div class="why">Composite actions bundle shell <code>run:</code> steps that call a binary already on the runner, with no packaging or runtime overhead. You can write and test one in hours.</div></div></div>
+
+<div class="q"><h2>Q54 <span class="domain">Secrets Management</span></h2>
+<div class="question">A government agency's CI fails with an authentication error when a custom Docker action tries to pull a private image. All secrets must be stored in GitHub encrypted secrets, and the pipeline must be restored within four hours. What should be done FIRST?</div>
+<div class="ans"><b>✔ Create encrypted repository secrets for the Docker registry credentials and update the workflow to use <code>docker/login-action</code> with those secrets.</b>
+<div class="why">The error means credentials are missing. Storing them as encrypted secrets follows the policy, and <code>docker/login-action</code> authenticates before the pull.</div></div></div>
+
+<div class="q"><h2>Q55 <span class="domain">GitHub Actions</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A national retail chain is redesigning CI to speed up builds and cut storage costs. It wants a cache action for dependencies and an artifact upload action for build outputs, within a $1,500 monthly budget and minimal overhead. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Add the official <code>actions/cache</code> action to store dependency directories between runs.</b>
+<div class="why">It's maintained by GitHub, free, and makes restoring dependencies faster.</div></div>
+<div class="ans"><b>✔ Add the official <code>actions/upload-artifact</code> action to archive build outputs as workflow artifacts.</b>
+<div class="why">It's one step with configurable retention, within the standard Actions storage limits, and needs no external storage.</div></div></div>
+
+<div class="q"><h2>Q56 <span class="domain">Pipeline Security</span> <span class="domain multi">choose 3</span></h2>
+<div class="question">A manufacturer's CI must enforce code quality, detect leaked secrets and verify container-image compliance before release. The team has limited security experience, must meet ISO-27001, and must keep the pipeline under 20 minutes. Which THREE options meet the requirements?</div>
+<div class="ans"><b>✔ Run the CodeQL analysis action for static code scanning, then Gitleaks for secrets, then Trivy to scan the built image for vulnerabilities and policy compliance, using workflow caching to stay under 20 minutes.</b>
+<div class="why">CodeQL covers quality and security issues, Gitleaks finds hard-coded secrets, and Trivy checks image CVEs and policy. All three are well-known actions that need little configuration.</div></div>
+<div class="ans"><b>✔ Use Super-Linter for code style and quality, add a Gitleaks step for secret detection, and use Cosign to sign and verify the image against a signed policy, authenticating with GitHub's OIDC token.</b>
+<div class="why">Super-Linter bundles many linters, Gitleaks handles secrets, and Cosign plus OIDC verifies the image without stored credentials.</div></div>
+<div class="ans"><b>✔ Use Trivy's secret-scanning mode for hard-coded credentials, GitHub's built-in Code Scanning alerts for code quality, and the Container Registry's built-in vulnerability scanning for image compliance.</b>
+<div class="why">These are mostly managed GitHub services, so setup is easy and the pipeline stays fast.</div></div>
+<div class="note">⚠ GitHub Container Registry (ghcr.io) has no built-in vulnerability scanning of pushed images. That part of this answer doesn't match how GitHub works.</div></div>
+
+<div class="q"><h2>Q57 <span class="domain">Policy Enforcement</span></h2>
+<div class="question">A multinational finance company with 12,000 developers must prevent public repositories from using GitHub Actions while internal projects can still run workflows. Compliance needs audit logs of any bypass attempt. What should the team choose?</div>
+<div class="ans"><b>✔ Configure an organization-level Actions policy that allows Actions only in private repositories, and monitor the audit log for workflow-run attempts.</b>
+<div class="why">The quiz says one org setting blocks public repos from running workflows, and the audit log records attempts.</div></div>
+<div class="note">⚠ The real organization options are: enable for all repositories, enable for <b>selected</b> repositories, or disable. There's no "private repositories only" option. You'd use "selected repositories" (see Q62).</div></div>
+
+<div class="q"><h2>Q58 <span class="domain">GitHub Actions</span> <span class="domain multi">choose 2</span></h2>
+<div class="question">A healthcare startup with a small DevOps team must run HIPAA-compliant workloads on on-prem self-hosted runners within a 30-day provisioning deadline and a limited license budget. Runners must be isolated per environment and communicate with GitHub encrypted. Which TWO actions should be taken?</div>
+<div class="ans"><b>✔ Provision lightweight Linux VMs (for example, Ubuntu) per environment, register them in separate self-hosted runner groups, and apply group-level permissions.</b>
+<div class="why">Linux is free, and separate runner groups isolate the environments. Runner-to-GitHub traffic is always encrypted with TLS.</div></div>
+<div class="ans"><b>✔ Run the GitHub Actions runner inside Docker containers on the on-prem hardware, one distinct container per environment.</b>
+<div class="why">Containers give process isolation per environment at low cost, and runner traffic stays TLS-encrypted.</div></div></div>
+
+<div class="q"><h2>Q59 <span class="domain">Usage Limits</span></h2>
+<div class="question">A retail e-commerce company operating in three regions wants to cap the total number of concurrent Actions jobs across the organization to stay within a quarterly cost limit, while still handling seasonal peaks, with no manual oversight. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Configure an organization-level concurrent-job usage limit in the GitHub Actions usage-limits settings and enforce it through the policy framework.</b>
+<div class="why">The quiz says the platform automatically blocks jobs above the cap while allowing bursts up to it.</div></div>
+<div class="note">⚠ GitHub has no setting for an organization-wide concurrent-job cap. Concurrency limits are fixed by plan. To control cost, use spending limits or budgets, or cap runner counts (for example, ARC <code>maxRunners</code>).</div></div>
+
+<div class="q"><h2>Q60 <span class="domain">Runner Access Control</span></h2>
+<div class="question">A logistics provider is moving CI to self-hosted runners in a private Azure virtual network. Networking insists on Azure AD groups for runner access, and security requires that no external collaborator can use any runner. What is the MOST appropriate action?</div>
+<div class="ans"><b>✔ Create a private runner group, add the internal Azure AD security group to it, and restrict the runner to that group only.</b>
+<div class="why">The quiz says runner groups can be limited to specific Azure AD groups, so only internal employees can queue jobs.</div></div>
+<div class="note">⚠ Real runner groups are restricted to <b>organizations, repositories and workflows</b>, not to users or Azure AD groups. Azure AD groups only matter indirectly, through team sync and repo access.</div></div>
+
+<div class="q"><h2>Q61 <span class="domain">Enterprise Security</span> <span class="domain multi">choose 3</span></h2>
+<div class="question">A government agency is setting enterprise-level security policies for GitHub Actions: mandatory code scanning, secret detection, approval workflows for production deployments, verification of third-party actions against an allowlist, and audit logs kept for 7 years. Which THREE options meet the requirements?</div>
+<div class="ans"><b>✔ Configure organization-level required status checks for CodeQL code scanning and secret scanning, mandatory on all protected branches.</b>
+<div class="why">Merges are blocked when scans fail, so only verified code moves forward.</div></div>
+<div class="ans"><b>✔ Create a production environment with protection rules requiring manual reviewer approval, and restrict workflows to actions on an organization-level allowlist.</b>
+<div class="why">This covers both the approval workflow and the allowlist of verified third-party actions.</div></div>
+<div class="ans"><b>✔ Enable GitHub Enterprise auditing and set the log retention period to 7 years in the enterprise settings.</b>
+<div class="why">The quiz says this covers long-term audit evidence.</div></div>
+<div class="note">⚠ Audit-log retention isn't configurable. The UI shows 180 days, and Git events only 7 days. For 7 years, use <b>audit log streaming</b> to external storage (S3, Azure Blob, Splunk and so on).</div></div>
+
+<div class="q"><h2>Q62 <span class="domain">Actions Configuration</span></h2>
+<div class="question">A manufacturer with 250 engineers wants to disable GitHub Actions for all forks of public repos, to prevent accidental exposure of proprietary code, while still allowing Actions in internal repos, using organization settings without scripting. What should be done FIRST?</div>
+<div class="ans"><b>✔ Set the organization's Actions policy to allow Actions only in selected repositories, then select the internal repositories that should stay enabled.</b>
+<div class="why">"Selected repositories" is an explicit allowlist. Actions are blocked automatically everywhere else, including forks, and it's a settings-only change.</div></div></div>
+
+<div class="q"><h2>Q63 <span class="domain">Permissions</span></h2>
+<div class="question">A fintech startup must give its security-operations team read-only access to self-hosted runner logs, without permission to start jobs, and keep logs for 2 years for regulatory reasons. What should the team choose?</div>
+<div class="ans"><b>✔ Add the team as collaborators with the "Read" role on the repo and set the repository's Actions log retention to 730 days.</b>
+<div class="why">The Read role can view code, issues, PRs and full workflow-run logs, but can't start or re-run workflows.</div></div>
+<div class="note">⚠ Actions log and artifact retention is capped at 400 days for private repos (90 for public), so 730 isn't possible. Archive logs externally for 2 years.</div></div>
+
+<div class="q"><h2>Q64 <span class="domain">Runner Authentication</span></h2>
+<div class="question">A large logistics corporation will deploy self-hosted runners in 15 regional data centers, each with its own IT staff. To reduce overhead, it wants a single mechanism to rotate runner registration tokens automatically every 30 days without any runner losing connectivity. Which approach BEST meets the requirements?</div>
+<div class="ans"><b>✔ Use the runner's built-in automatic refresh of its authentication token (runner v2.293+), which gets short-lived tokens from GitHub automatically, so no manual registration-token rotation is needed and connectivity is continuous.</b>
+<div class="why">The registration token is used only once, to register. After that the runner authenticates with its own credentials, which the runner process refreshes itself, so there's nothing to rotate on a schedule and no downtime.</div></div></div>
+
+<div class="q"><h2>Q65 <span class="domain">Policy Enforcement</span></h2>
+<div class="question">A healthcare organization must make sure every workflow file in the enterprise contains a specific compliance header, and that any job running over 2 hours is cancelled automatically. The policy must be centrally managed and enforced across all repos without each team changing its pipelines. What should the team choose?</div>
+<div class="ans"><b>✔ Define an enterprise-level GitHub Actions policy that validates every workflow file for the required compliance header and automatically cancels any job longer than 2 hours, applied to all repositories in the organization.</b>
+<div class="why">The quiz says Enterprise policies run automatically on every workflow file and can include a job-duration rule, without repo changes.</div></div>
+<div class="note">⚠ GitHub has no built-in policy that inspects workflow-file content or sets a default <code>timeout-minutes</code>. The closest real tools are <b>required workflows</b> via repository rulesets ("Require workflows to pass"), which run a central workflow on every repo, plus <code>timeout-minutes</code> in the workflows themselves.</div></div>
+
+</body>
+</html>
