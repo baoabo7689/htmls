@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GH-200 Hierarchy Map – Big to Detail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f7f8fa;--panel:#fff;--ink:#1f2328;--muted:#59636e;--line:#c4ccd4;--code:#eaeef2;--trap:#b3261e;--trapbg:#fdeeed;
+ --own:#6f42c1;--comp:#a84300;--code2:#0a5cc2;--x:#0b6e63}
+body.dark{--bg:#0d1117;--panel:#161b22;--ink:#e6edf3;--muted:#9da7b1;--line:#3d444d;--code:#262c36;--trap:#ff8f87;--trapbg:#2d1719;
+ --own:#b392f0;--comp:#f0883e;--code2:#6cb0ff;--x:#4fc9b8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+#bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:9px 20px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#bar b{margin-right:8px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 11px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,.cat:focus-visible{outline:3px solid var(--code2);outline-offset:1px}
+.gap{flex:1}
+main{max-width:1320px;margin:0 auto;padding:20px}
+h1{font-size:25px;margin:0 0 4px}h2{font-size:20px;margin:38px 0 6px}
+p{margin:4px 0 12px;max-width:85ch}
+code{background:var(--code);border-radius:4px;padding:1px 4px;font:13px Consolas,monospace;overflow-wrap:anywhere}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:900px;height:auto;font-family:"Segoe UI",Arial,sans-serif}
+svg text{fill:var(--ink);font-size:14px}svg .s{fill:var(--muted);font-size:12.5px}svg .t{font-weight:600;font-size:15px}
+svg .box{fill:var(--panel);stroke-width:2}svg .zone{fill:none;stroke-width:1.5;stroke-dasharray:6 4}
+svg .own{stroke:var(--own)}svg .comp{stroke:var(--comp)}svg .cod{stroke:var(--code2)}
+svg .ln{fill:none;stroke:var(--muted);stroke-width:2;marker-end:url(#ar)}svg .meet{stroke:var(--comp);stroke-width:3}
+svg a:hover .box{fill:var(--code)}
+.lvl{display:grid;grid-template-columns:205px 1fr;gap:0 34px;margin-top:22px;scroll-margin-top:70px}
+.lvl.own{--c:var(--own)}.lvl.comp{--c:var(--comp)}.lvl.cod{--c:var(--code2)}.lvl.x{--c:var(--x)}
+.root{align-self:center;border:2px solid var(--c);border-radius:12px;background:var(--panel);padding:12px;position:relative}
+.root:after{content:"";position:absolute;left:100%;top:50%;width:18px;border-top:2px solid var(--c)}
+.root strong{font-size:18px;color:var(--c);display:block}.root span{font-size:13px;color:var(--muted);display:block}
+.kids{border-left:2px solid var(--c);margin-left:-18px;padding:2px 0 2px 16px}
+.row{display:grid;grid-template-columns:165px 1fr;gap:18px;margin:8px 0;position:relative;align-items:center}
+.row:before{content:"";position:absolute;left:-16px;top:50%;width:16px;border-top:2px solid var(--c)}
+.cat{text-align:left;border:1.5px solid var(--c);border-radius:16px;background:var(--panel);font-weight:600;padding:5px 12px}
+.row ul{margin:0;padding:6px 14px 6px 28px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.row li{margin:2px 0}
+.row li.trap{color:var(--trap);background:var(--trapbg);border-radius:4px;padding:0 5px;margin-left:-5px}
+.recall .row:not(.show) ul{color:transparent;user-select:none}.recall .row:not(.show) ul *{color:transparent;background:none}
+.recall .row:not(.show) li::marker{color:transparent}
+.down{color:var(--muted);font-size:14px;margin:12px 0 0 24px}
+.hide{display:none!important}
+.tw{overflow-x:auto}table{border-collapse:collapse;background:var(--panel);width:100%;min-width:800px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--code)}
+@media(max-width:800px){.lvl,.row{grid-template-columns:1fr;gap:6px}.root:after{display:none}.kids{margin-left:0}}
+@media print{#bar{display:none}.lvl,.row{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="bar"><b>GH-200 hierarchy</b><span id="filters"></span><span class="gap"></span>
+<button id="recall" aria-pressed="false">Hide details (self-test)</button><button id="theme">Light / dark</button></div>
+<main>
+<h1>GitHub Actions, from big section to detail</h1>
+<p>There are two chains, not one. The <b>code chain</b> says what to run; the <b>compute chain</b> says where it runs. They meet at the job, through <code>runs-on</code>.</p>
+
+<h2>Diagram 1: the hierarchy</h2>
+<p>Click a box to jump to its section in the map.</p>
+<div class="fig"><svg viewBox="0 0 1180 520" role="img" aria-label="Enterprise contains organizations. An organization has runner groups holding runners, and repositories holding workflows, jobs, steps and actions. Steps can publish packages. A job runs on a runner.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<a href="#enterprise"><rect class="box own" x="20" y="150" width="150" height="70" rx="10"/><text class="t" x="95" y="181" text-anchor="middle">Enterprise</text><text class="s" x="95" y="202" text-anchor="middle">top policies</text></a>
+<a href="#organization"><rect class="box own" x="215" y="150" width="150" height="70" rx="10"/><text class="t" x="290" y="181" text-anchor="middle">Organization</text><text class="s" x="290" y="202" text-anchor="middle">shared settings</text></a>
+<path class="ln" d="M170 185H213"/>
+<rect class="zone comp" x="420" y="20" width="740" height="125" rx="12"/><text class="s" x="436" y="42">COMPUTE CHAIN: where it runs</text>
+<a href="#runner-group"><rect class="box comp" x="440" y="58" width="150" height="68" rx="10"/><text class="t" x="515" y="88" text-anchor="middle">Runner group</text><text class="s" x="515" y="108" text-anchor="middle">who may use it</text></a>
+<a href="#runner"><rect class="box comp" x="765" y="58" width="150" height="68" rx="10"/><text class="t" x="840" y="88" text-anchor="middle">Runner</text><text class="s" x="840" y="108" text-anchor="middle">the machine</text></a>
+<path class="ln" d="M365 172H392V92H438"/><path class="ln" d="M590 92H763"/>
+<rect class="zone cod" x="420" y="215" width="740" height="285" rx="12"/><text class="s" x="436" y="237">CODE CHAIN: what to run</text>
+<a href="#repository"><rect class="box cod" x="440" y="255" width="130" height="68" rx="10"/><text class="t" x="505" y="285" text-anchor="middle">Repository</text><text class="s" x="505" y="305" text-anchor="middle">code + settings</text></a>
+<a href="#workflow"><rect class="box cod" x="605" y="255" width="130" height="68" rx="10"/><text class="t" x="670" y="285" text-anchor="middle">Workflow</text><text class="s" x="670" y="305" text-anchor="middle">YAML + trigger</text></a>
+<a href="#job"><rect class="box cod" x="775" y="255" width="130" height="68" rx="10"/><text class="t" x="840" y="285" text-anchor="middle">Job</text><text class="s" x="840" y="305" text-anchor="middle">one runner</text></a>
+<a href="#step"><rect class="box cod" x="945" y="255" width="85" height="68" rx="10"/><text class="t" x="987" y="285" text-anchor="middle">Step</text><text class="s" x="987" y="305" text-anchor="middle">in order</text></a>
+<a href="#action"><rect class="box cod" x="1065" y="255" width="80" height="68" rx="10"/><text class="t" x="1105" y="285" text-anchor="middle">Action</text><text class="s" x="1105" y="305" text-anchor="middle">uses:</text></a>
+<path class="ln" d="M365 198H392V289H438"/><path class="ln" d="M570 289H603"/><path class="ln" d="M735 289H773"/><path class="ln" d="M905 289H943"/><path class="ln" d="M1030 289H1063"/>
+<path class="ln meet" d="M840 255V129"/><text x="852" y="185" style="font-weight:600">runs-on: group + labels</text>
+<a href="#environment"><rect class="box cod" x="605" y="400" width="190" height="72" rx="10"/><text class="t" x="700" y="431" text-anchor="middle">Environment</text><text class="s" x="700" y="452" text-anchor="middle">approval gate + secrets</text></a>
+<path class="ln" d="M505 323V436H603"/><text class="s" x="515" y="385">defined in the repo</text>
+<path class="ln" d="M795 436H840V325"/><a href="#package"><rect class="box cod" x="1015" y="400" width="130" height="72" rx="10"/><text class="t" x="1080" y="431" text-anchor="middle">Package</text><text class="s" x="1080" y="452" text-anchor="middle">ghcr.io, npm ...</text></a><path class="ln" d="M987 323V436H1013"/><text class="s" x="997" y="385">publishes</text><text class="s" x="852" y="385">used by a job</text>
+</svg></div>
+
+<h2>Diagram 2: what happens in one run</h2>
+<div class="fig"><svg viewBox="0 0 1180 215" role="img" aria-label="Event, then policy check, workflow filters, concurrency and needs, environment rules, runner match, then steps run">
+<g id="flow"></g></svg></div>
+
+<h2>Mind map: each level and what belongs to it</h2>
+<p>Use the buttons in the top bar to follow one theme (rules, secrets, network) down every level. Red lines are exam traps.</p>
+<div id="map"></div>
+
+<h2>Same word, different level</h2>
+<p>Many questions test whether you know which level a setting belongs to.</p>
+<div class="tw"><table><thead><tr><th>Topic</th><th>Where it can be set</th><th>Which one wins</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<p style="margin-top:22px;color:var(--muted)">Built from your GH-200 notes, mind map and Exam Deep Notes. GitHub changes its limits, so check docs.github.com if a question disagrees with a number here.</p>
+</main>
+<script>
+const KINDS={core:'Basics',rule:'Rules',sec:'Secrets & variables',net:'Network & IP',lim:'Limits'};
+// [name, chain, subtitle, note before, [[kind, category, [details; "!" = trap]]]]
+const L=[
+['Enterprise','own','Many organizations','',[
+ ['core','Contains',['Organizations, enterprise runner groups and enterprise runners','GHES (self-managed server) needs external blob storage and self-hosted runners','GitHub Connect uses github.com actions on GHES; `actions-sync` is for air-gapped servers']],
+ ['rule','Policies',['Enable Actions for all, selected or no organizations','Allowed actions: all, local only, or local + selected (GitHub-created, verified creators, patterns)','Require pinning to a full-length commit SHA','!A lower level can only be stricter, never looser']],
+ ['rule','Execution protections',["Newer policies: who (actors) and which events may start workflows","`Evaluate` mode only reports; `Active` blocks","!`pull_request_target` is blocked by default on public repos","Require lockfile: records the exact commit of every action"]],
+ ['net','IP & network',['IP allow list limits who can reach your GitHub resources','Standard hosted runners have no fixed IP: use larger runners with static IPs, or self-hosted','Azure private networking puts hosted runners in your VNet']],
+ ['lim','Jobs at once',["Standard hosted: Free 20, Pro 40, Team 60, Enterprise 500","macOS: 5, or 50 on Enterprise"]],
+ ['lim','Audit & billing',['Audit log keeps 180 days (Git events 7): stream it out to keep longer','Per minute, private repos: Linux $0.006, Windows $0.010, macOS $0.062 (older questions use 1× / 2× / 10×)','Free: self-hosted runners, and standard hosted runners on public repos','Larger runners are always billed, even on public repos','The repo owner pays, not the person who started the run; failed jobs are billed too']]]],
+['Organization','own','Many repositories + teams','',[
+ ['core','Shares',['Workflow templates in the `.github` repo, folder `workflow-templates/`: copied once, no later updates','Reusable workflows and actions kept in a central repo']],
+ ['core','Template files',["`name.yml` + `name.properties.json` (`name` and `description` required)","`$default-branch` is replaced by the repo’s default branch"]],
+ ['rule','Rules',['Ruleset "Require workflows to pass before merging" enforces a central workflow','Default `GITHUB_TOKEN` permission: read-only or read/write','Fork PR approval; whether Actions may create and approve PRs']],
+ ['rule','Fork PR approval',["Default: every first-time contributor needs approval","Allowing only your own actions also blocks `actions/checkout`: allow GitHub-created actions too"]],
+ ['sec','Secrets & variables',['Access for all, private or selected repos','Created by organization owners','A repo that can see more than 100 organization secrets gets only the first 100, by name']],
+ ['lim','Limits',['1,000 secrets and 1,000 variables','Organization + repository variables together: 256 KB per run']]]],
+['Runner group','comp','Access control for runners','Compute chain (belongs to the enterprise or organization)',[
+ ['core','Use it',['`runs-on: { group: prod, labels: [linux] }`','A runner is in exactly one group; a Default group always exists']],
+ ['rule','Access rules',['Allow selected organizations, repositories or workflows','Public repositories are off by default','!Groups grant access, labels only route','!Cannot restrict by user, team or IP']],
+ ['net','Network',['Azure private networking is applied through a runner group']]]],
+['Runner','comp','The machine that runs a job','',[
+ ['core','GitHub-hosted',['Fresh VM per job, tools preinstalled','Larger runners add CPU, GPU, static IP and private networking']],
+ ['core','Self-hosted',['Registered at repo, organization or enterprise level','The runner must have all the labels requested; otherwise the job waits, with no fallback to hosted','`--ephemeral`: one job, then deregistered','ARC on Kubernetes: install the controller first, then a runner scale set']],
+ ['core','ARC details',["A listener pod long-polls GitHub, then creates one ephemeral pod per job","`runs-on` uses the scale set name (or its label), never `self-hosted`","One scale set belongs to one runner group"]],
+ ['core','Labels & updates',["Default labels: `self-hosted`, OS, architecture","Auto-update is on; if you turn it off, update within 63 days"]],
+ ['rule','Safety',['!Do not use self-hosted runners on public repos: a fork PR can run code on your machine']],
+ ['net','Network',['Outbound HTTPS 443 only; no inbound port','Behind a proxy: `https_proxy` and `no_proxy`']],
+ ['net','Hosted runner IPs',["Published at `GET /meta`, but shared with other customers: do not allow-list them","!Static IP and private networking: Linux and Windows larger runners only, not macOS"]],
+ ['lim','Limits',['Registration token lasts 1 hour','Removed after 14 days offline (ephemeral: 1 day)','One job at a time per runner']]]],
+['Repository','cod','Code, settings, .github/workflows','Code chain (belongs to the organization)',[
+ ['core','Contains',['Workflows, environments, caches, artifacts, repo-level runners','Private actions and reusable workflows are shared in Settings > Actions > General > Access']],
+ ['core','Cache vs artifact',['Cache: dependencies reused between runs; exact `key`, then `restore-keys` prefixes','Artifact: build output for later jobs or people; names must be unique in a run (v4)','`cache-hit` is true only on an exact key match']],
+ ['rule','Cache access',["A run can read caches of its own branch, the PR base and the default branch, never a sibling branch","A cache cannot be changed: use a new key","`pull_request_target`, `issue_comment` and `workflow_run` get read-only access to the default-branch cache","`cache-mode`: read, write, write-only or none","!Never store secrets in a cache"]],
+ ['rule','Merge rules',['Branch protection or rulesets: required reviews and status checks','CODEOWNERS on `/.github/workflows/` protects workflow files','!A required check matches the job name, not the workflow name','!A workflow skipped by a path or branch filter leaves its check Pending']],
+ ['sec','Secrets & variables',['A repo secret overrides an organization secret of the same name','Dependabot has its own secret store']],
+ ['sec','Large secrets',["Over 48 KB: encrypt with `gpg`, commit the `.gpg` file, keep the passphrase as a secret","Small binary file: store it as Base64 (this is not encryption)"]],
+ ['lim','Limits',['100 secrets, 500 variables, 48 KB each','Cache: 10 GB per repo, removed after 7 days unused','Artifacts and logs: 90 days by default; max 90 public, 400 private']]]],
+['Environment','cod','Deployment gate','Defined in the repository, used by a job',[
+ ['core','Use it',['`environment: { name: production, url: ... }` on a job','One environment per job; a workflow can use several across its jobs']],
+ ['rule','Protection rules',['Required reviewers, wait timer, allowed branches and tags, custom rules (GitHub Apps)','Option to prevent self-review','!Any one listed reviewer is enough; there is no "2 approvals" setting','!Environments gate deployments; branch protection gates merges']],
+ ['rule','Easy to miss',["!Admins can bypass the rules by default: turn it off","!Reviewers do not isolate a self-hosted runner","Reviewers and wait timer on private repos need Enterprise","An `environment` type input only gives a name; the job still needs `environment:`"]],
+ ['sec','Secrets & variables',['The job gets them only after all rules pass','They override repository and organization values','OIDC subject becomes `repo:org/app:environment:production`']],
+ ['lim','Limits',['6 reviewers and 6 protection rules; wait timer 1 to 43,200 min (30 days)','100 secrets, 100 variables']]]],
+['Workflow','cod','One YAML file, one or more jobs','',[
+ ['core','Triggers (on:)',['`push`, `pull_request`, `schedule`, `workflow_dispatch` (manual)','`workflow_call`: reusable, same run. `workflow_run`: separate run after another workflow','Filters: branches, tags, paths','!Never combine a filter with its `-ignore` twin on one event','`schedule`: default branch only; UTC unless you set `timezone`']],
+ ['core','Event details',["`pull_request` default types: opened, synchronize, reopened","Run on merge: `types: [closed]` + `github.event.pull_request.merged == true`","`pull_request` uses the merge commit; the PR head is `github.event.pull_request.head.sha`","PR conversation comments: `issue_comment`. Merge queue: `merge_group`","`workflow_run` runs whatever the result was: check `conclusion`. Max 3 levels","!A merge conflict stops `pull_request`, but not `pull_request_target`"]],
+ ['core','Filter patterns',["`*` stops at `/`; `**` crosses it. So `docs/*` misses `docs/a/b.md`","Quote a pattern that starts with `*`, `[` or `!`","`!` needs a positive pattern before it; the last match wins","Branches and paths together: both must match"]],
+ ['core','Top-level keys',['`name`, `run-name`, `on`, `permissions`, `env`, `defaults`, `concurrency`, `jobs`']],
+ ['core','Inputs',['`workflow_dispatch`: string, boolean, choice, number, environment','`workflow_call`: string, boolean, number only','`inputs.x`: a dispatch boolean stays boolean, but a dispatch number is a string; `github.event.inputs.x` is always a string']],
+ ['core','YAML anchors',['`&name` defines, `*name` reuses, `<<: *name` merges; same file only','Local keys win over merged keys; the merge is shallow']],
+ ['core','Manage',['Skip a run: `[skip ci]` in the commit message (push and pull_request)','Disable keeps the file and history; deleting the file does not remove old runs','Badge: `actions/workflows/ci.yml/badge.svg` with only `branch` and `event` parameters']],
+ ['core','Reusable workflow',["Calling job allows only: `uses`, `with`, `secrets`, `needs`, `if`, `strategy`, `permissions`, `concurrency`, `cache-mode`, `name`","!The caller’s workflow `env` is not passed: use inputs or `vars`","The called workflow can lower token permissions, never raise them","The caller pays; checkout gets the caller’s repo"]],
+ ['rule','Permissions & concurrency',['`permissions`: once you list any scope, unlisted scopes become none','`concurrency`: one running + one pending per group by default; `queue: max` allows 100 pending','`cancel-in-progress: true` also cancels the running one; it is invalid together with `queue: max`','!Events made with `GITHUB_TOKEN` start no new run, except `workflow_dispatch` and `repository_dispatch`','A PR opened or updated by `GITHUB_TOKEN` creates runs that wait for approval']],
+ ['sec','Secrets',['Fork PRs get no secrets and a read-only token','Reusable workflow: pass each secret, or `secrets: inherit`','!`pull_request_target` has secrets: never build the PR code with it']],
+ ['lim','Limits',['Shortest schedule 5 min; public repos stop after 60 inactive days','Run 35 days; re-run within 30 days, 50 times at most','File 500 KB; 25 dispatch inputs','Reusable workflows: 10 levels, 50 per run']]]],
+['Job','cod','A set of steps on one runner','This is where the code chain meets the compute chain (runs-on)',[
+ ['core','Order & condition',['Jobs run in parallel; `needs` puts them in order','If a needed job fails, the next is skipped unless `if` uses a status function','`if: ${{ !cancelled() }}` must be wrapped in `${{ }}`']],
+ ['core','Matrix',['Order: combine, then `exclude`, then `include`','`fail-fast` is true by default; `max-parallel` caps jobs at once','!`fail-fast` exists only under `strategy`']],
+ ['rule','Fail & cancel',["Job `continue-on-error: true`: the job may fail, the run still passes","Cancel: SIGINT, 7.5 s later SIGTERM, 2.5 s later kill; all ends after 5 min","Use `!cancelled()` rather than `always()`: `always()` runs even after cancel"]],
+ ['core','Pass data',['Values: step output > `jobs.<id>.outputs` > `needs.<id>.outputs`','Files: upload and download artifacts','!An output containing a secret is dropped']],
+ ['rule','Permissions',['Job `permissions` replace the workflow block; they do not merge','`id-token: write` is needed for OIDC cloud login']],
+ ['net','Containers & ports',['`container:` runs the job in an image; `services:` adds a database etc. (Linux only)','Job on the runner: `localhost:5432` with mapped ports','Job in a container: use the service name, `postgres:5432`']],
+ ['net','Port details',["Only a container port given: random host port, read `job.services.<name>.ports`","`--network` is not supported in `options`"]],
+ ['lim','Limits',['Hosted 6 hours, self-hosted 5 days; `timeout-minutes` default 360','Matrix 256 jobs; outputs 1 MB per job, 50 MB per run','Waiting for a self-hosted runner: fails after 24 hours']]]],
+['Step','cod','One command or one action','',[
+ ['core','Two kinds',['`run:` a shell command, or `uses:` an action','Steps share the same machine and files, but each `run` is a new shell','!A reusable workflow is called from a job, never from a step']],
+ ['core','Default variables',["`GITHUB_SHA`, `GITHUB_REF`, `GITHUB_WORKSPACE`, `RUNNER_OS`, `RUNNER_TEMP`...","`GITHUB_*` and `RUNNER_*` cannot be overwritten","!A value written to `$GITHUB_ENV` or `$GITHUB_PATH` is not visible in the same step"]],
+ ['core','Pass data',['`$GITHUB_ENV`: later steps. `$GITHUB_OUTPUT`: step output (needs an `id`)','`$GITHUB_STEP_SUMMARY`: Markdown summary. `$GITHUB_PATH`: add to PATH']],
+ ['core','Log commands',['`::notice::`, `::warning::`, `::error file=a.js,line=3::message`; `::group::` and `::endgroup::`','!`::error::` does not fail the step: the exit code does','!`::set-output` and `::save-state` are deprecated']],
+ ['core','Shell',['Default: bash on Linux and macOS, pwsh on Windows, sh inside a container','!No `shell` runs `bash -e`; writing `shell: bash` adds `pipefail`','`defaults.run` sets shell and working-directory for many steps']],
+ ['core','Where uses: points',["`owner/repo@ref`, `owner/repo/path@ref`, `docker://image:tag`","`./path`: workspace, needs checkout. `$/path`: same repo, no checkout (not on GHES)"]],
+ ['core','Background steps',["Newer keys: `background`, `wait`, `wait-all`, `cancel`, `parallel`; max 10 at once"]],
+ ['rule','Failure',['`continue-on-error: true`: `outcome` is failure, `conclusion` is success','`always()`, `failure()`, `cancelled()` run a step after a problem']],
+ ['sec','Secrets & injection',['Pass a secret through `env:` or `with:`; hide derived values with `::add-mask::`','!`secrets` cannot be used in `if:`: map it to `env` first','!Do not put PR titles or branch names in `run` with `${{ }}`: use an env variable and quote it']],
+ ['sec','Masking limits',["!A secret holding JSON, XML or YAML may not be masked: use one secret per value","!If a secret reaches the log: delete the log and change the secret"]],
+ ['lim','Limits',['Summary 1 MiB per step, 20 shown per job']]]],
+['Action','cod','Reusable unit called by a step','',[
+ ['core','Three types',['JavaScript: every OS, fastest, dependencies must be bundled','Docker: Linux only, slowest, fixed toolchain','Composite: groups steps; every `run` needs `shell:`']],
+ ['core','Docker action rules',["Inputs go through `args`, which replace the Dockerfile `CMD`","!No `USER` and no `WORKDIR` in the Dockerfile","Entrypoint script needs `chmod +x`"]],
+ ['core','Inputs & lifecycle',["JavaScript: input `my-input` becomes `INPUT_MY-INPUT`","`pre` and `post` run at job start and end; `pre` does not work for local actions","Exit code 0 is success, anything else is failure","!Composite: no `INPUT_` variables and no `secrets` context; use `inputs`"]],
+ ['core','action.yml',['`name`, `description`, `inputs`, `outputs`, `runs`, `branding`','!`required: true` on an action input is not enforced','!No `permissions` or `runs-on` here: they come from the job']],
+ ['core','Publish',['Marketplace: public repo, `action.yml` at the root, unique name, 2FA; listed with no review','Older questions also say: no workflow files in the repo','Release `v1.2.3` and move the `v1` tag']],
+ ['core','Toolkit & github-script',['`core.getInput`, `core.setOutput`, `core.setFailed` in JavaScript actions','`actions/github-script`: call the GitHub API inline with `github` and `context`; result in `steps.<id>.outputs.result`']],
+ ['rule','Trust',['Pin to a full 40-character commit SHA: tags can be moved','Dependabot (`github-actions`) keeps the pins updated']],
+ ['rule','Dependabot limit',["!No Dependabot alert for an action pinned to a SHA; version updates still work"]],
+ ['sec','Secrets',['An action receives a secret only as an input or env value']]]],
+['Package','cod','What a workflow publishes','Output of the code chain',[
+ ['core','GitHub Packages',['Registries: npm, Maven, Gradle, NuGet, RubyGems, and containers on `ghcr.io`','Typical trigger: `release` with `types: [published]`','npm package name must be scoped to the owner: `@org/pkg`']],
+ ['core','Attestation',['`actions/attest-build-provenance` signs where and how the file was built','Check it with `gh attestation verify`']],
+ ['rule','SLSA level',["Attestation alone: Build Level 2. With a shared reusable workflow: Level 3","!An attestation proves origin, not that the file is safe"]],
+ ['rule','Permissions',['Publish: `packages: write` + `contents: read`','Attest: `id-token: write` + `attestations: write`','!403 when publishing usually means `packages: write` is missing']],
+ ['sec','Login',['`GITHUB_TOKEN` is enough for the same repo; no PAT needed','npm reads it from `NODE_AUTH_TOKEN`']]]],
+['Token','x','Who the workflow acts as','Topics that cross several levels',[
+ ['core','Choose one',['`GITHUB_TOKEN`: automatic, per job, this repo only','PAT: tied to a person, works across repos','GitHub App: own identity, short-lived, best for cross-repo automation','OIDC: log in to Azure, AWS or GCP with no stored cloud secret']],
+ ['rule','OIDC setup',['Job needs `id-token: write`','The cloud checks the `sub` claim: repo + branch, environment or pull_request','Azure: `azure/login` with client, tenant and subscription IDs']],
+ ['rule','OIDC subject formats',["`repo:ORG/REPO:ref:refs/heads/main`","`repo:ORG/REPO:environment:prod` (wins when the job has an environment)","`repo:ORG/REPO:pull_request`","Trust one reusable workflow: `job_workflow_ref`","Issuer: `https://token.actions.githubusercontent.com`","!`id-token: write` does not allow writing to the repo"]],
+ ['lim','Lifetime',['`GITHUB_TOKEN`: until the job ends. Hosted max 6 h; self-hosted refresh stops at 24 h','GitHub App token: 1 hour']]]],
+['Expression','x','Values and logic in YAML','',[
+ ['core','Contexts',['`github`, `env`, `vars`, `secrets`, `inputs`, `matrix`, `strategy`, `needs`, `steps`, `job`, `runner`','!A job-level `if` cannot read `matrix` or `env`']],
+ ['core','Comparison rules',["Strings use single quotes; double quotes are an error","!Step outputs are strings: `'false'` is true in `if`. Use `fromJSON()`","Different types are compared as numbers: null and empty string are 0","An `if` without a status function gets `success()` added","`hashFiles` works only in step keys"]],
+ ['core','Who & which run',["`github.actor` started the first run; `github.triggering_actor` started this one","Re-run: `run_id` and `run_number` stay, `run_attempt` grows","`needs` holds direct dependencies only"]],
+ ['core','Functions',['`contains`, `startsWith`, `endsWith`, `format`, `join`, `toJSON`, `fromJSON`, `hashFiles`','Dynamic matrix: `${{ fromJSON(needs.plan.outputs.m) }}`','!No date or regex function; string comparison ignores case']]]],
+['Troubleshoot','x','Find why a run failed','',[
+ ['core','Tools',['Debug logs: `ACTIONS_STEP_DEBUG` and `ACTIONS_RUNNER_DEBUG` = true, as a secret or variable','Re-run all, failed or one job: same commit, same YAML','CLI: `gh run view --log-failed`, `gh run rerun --failed`, `gh workflow run`','REST: runs, jobs, logs, artifacts, secrets, retention']],
+ ['core','Symptoms',['Stays queued (self-hosted fails after 24 h): no runner with all labels, or the group blocks the repo','403 "Resource not accessible": missing `permissions` scope or fork PR','Secret is empty: fork PR, Dependabot run, wrong environment, or not passed to the reusable workflow','Local action not found: `./path` needs `actions/checkout` first; `$/path` does not']],
+ ['core','Faster & cheaper',['Path filters, cancel old runs, cache, smaller matrix on PRs, `timeout-minutes`, lower retention']]]]
+];
+const CMP=[
+['Secrets','Organization, repository, environment','Environment > repository > organization'],
+['Variables (`vars`)','Organization, repository, environment','Environment > repository > organization'],
+['`env:`','Workflow, job, step','Step > job > workflow'],
+['`permissions:`','Enterprise / organization / repository default, then workflow, job','The job block replaces the workflow block. Fork PRs stay read-only.'],
+['Actions policies','Enterprise, organization, repository','The strictest one'],
+['Self-hosted runners','Enterprise, organization, repository','None: matched by labels and group. Groups exist only at enterprise and organization.'],
+['`concurrency:`','Workflow, job','Each applies on its own'],
+['Approval','Environment (deployment), ruleset or branch protection (merge)','Different gates; both can apply'],
+['Reuse','Template (copied file), reusable workflow (job level), composite action (step level)','Choose by level: whole file, jobs, or steps']
+];
+const FLOW=[['1 Event','push, PR, cron,','manual'],['2 Policy','Actions enabled and','action allowed?'],['3 Workflow','filters match?','concurrency free?'],['4 Job','needs done?','if true?'],['5 Environment','approval, timer,','then its secrets'],['6 Runner','group allows repo?','all labels match?'],['7 Steps','run / uses,','in order']];
+const BAD=['no run','run blocked','no run / waits','skipped / waits','waits','queued','job fails'];
+const COL=['cod','own','cod','cod','cod','comp','cod'];
+const f=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/`([^`]+)`/g,'<code>$1</code>');
+const $=i=>document.getElementById(i);
+$('map').innerHTML=L.map(([n,c,sub,note,cats])=>(note?`<div class="down">↓ ${note}</div>`:'')+
+ `<section class="lvl ${c}" id="${n.toLowerCase().replace(' ','-')}"><div class="root"><strong>${n}</strong><span>${sub}</span></div><div class="kids">`+
+ cats.map(([k,t,d])=>`<div class="row" data-k="${k}"><button class="cat">${f(t)}</button><ul>${d.map(x=>x[0]==='!'?`<li class="trap"><b>Trap:</b> ${f(x.slice(1))}</li>`:`<li>${f(x)}</li>`).join('')}</ul></div>`).join('')+'</div></section>').join('');
+$('cmp').innerHTML=CMP.map(r=>'<tr>'+r.map(x=>`<td>${f(x)}</td>`).join('')+'</tr>').join('');
+$('flow').innerHTML=FLOW.map(([t,a,b],i)=>{const x=8+i*168,m=x+72;return `<rect class="box ${COL[i]}" x="${x}" y="20" width="144" height="88" rx="10"/><text class="t" x="${m}" y="47" text-anchor="middle">${t}</text><text class="s" x="${m}" y="70" text-anchor="middle">${a}</text><text class="s" x="${m}" y="88" text-anchor="middle">${b}</text>`+(i<6?`<path class="ln" d="M${x+144} 64H${x+166}"/>`:'')+`<path class="ln" d="M${m} 108V148"/><text x="${m}" y="170" text-anchor="middle" style="fill:var(--trap);font-weight:600">${BAD[i]}</text>`;}).join('')+'<text class="s" x="8" y="203">Red = what you see when that check does not pass.</text>';
+const fb=$('filters');fb.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+[['all','All'],...Object.entries(KINDS)].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k==='all'?'on':'';
+ b.onclick=()=>{[...fb.children].forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('hide',k!=='all'&&r.dataset.k!==k));
+  document.querySelectorAll('.lvl').forEach(l=>l.classList.toggle('hide',!l.querySelector('.row:not(.hide)')));
+  document.querySelectorAll('.down').forEach(d=>d.classList.toggle('hide',k!=='all'));
+  if(k!=='all')$('map').previousElementSibling.scrollIntoView();};fb.append(b);});
+$('recall').onclick=e=>{const on=document.body.classList.toggle('recall');e.target.textContent=on?'Show details':'Hide details (self-test)';e.target.setAttribute('aria-pressed',on);
+ document.querySelectorAll('.row.show').forEach(r=>r.classList.remove('show'));};
+document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>b.parentNode.classList.toggle('show'));
+document.querySelectorAll('svg a').forEach(a=>a.addEventListener('click',()=>fb.firstChild.click()));
+if(matchMedia('(prefers-color-scheme: dark)').matches)document.body.classList.add('dark');
+$('theme').onclick=()=>document.body.classList.toggle('dark');
+</script>
+</body>
+</html>
